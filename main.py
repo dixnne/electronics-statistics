@@ -15,6 +15,16 @@ FONT_SUBTITLE = ('Helvetica', 12, 'bold')
 FONT_BODY = ('Helvetica', 10)
 
 def process_pdf(file_path):
+    """Processes a PDF file to extract voltage readings from a table.
+
+    Args:
+        file_path (str): The path to the PDF file.
+
+    Returns:
+        tuple: A tuple containing:
+            - pandas.DataFrame: A DataFrame with the processed data, or None if an error occurs.
+            - str: An error message if an error occurs, otherwise None.
+    """
     try:
         tables = tabula.read_pdf(file_path, pages='all', multiple_tables=True)
         if not tables:
@@ -41,6 +51,16 @@ def process_pdf(file_path):
         return None, str(e)
 
 def calculate_statistics(df):
+    """Calculates various statistics for the voltage data.
+
+    Args:
+        df (pandas.DataFrame): DataFrame containing the voltage data.
+
+    Returns:
+        tuple: A tuple containing:
+            - dict: A dictionary of calculated statistics.
+            - pandas.DataFrame: The DataFrame with added columns for absolute and relative errors.
+    """
     real_voltage = 127.00
     stats = {}
     
@@ -61,6 +81,14 @@ def calculate_statistics(df):
     return stats, df
 
 def create_histogram(data):
+    """Creates a histogram of the voltage data.
+
+    Args:
+        data (pandas.Series): A pandas Series containing the voltage data.
+
+    Returns:
+        bytes: The histogram image in PNG format as a byte buffer.
+    """
     plt.figure(figsize=(8, 4))
     plt.hist(data, bins=12, edgecolor='black', alpha=0.7, color='#1f77b4')
     plt.title('Distribución de Lecturas de Voltaje')
@@ -76,9 +104,21 @@ def create_histogram(data):
     return buf.getvalue()
 
 def create_report(stats, histogram_path, output_path):
+    """Creates a PDF report of the analysis results.
+
+    Args:
+        stats (dict): A dictionary of calculated statistics.
+        histogram_path (str): The file path to the histogram image.
+        output_path (str): The file path to save the generated PDF report.
+    """
     pass
 
 def main_window():
+    """Creates the main application window.
+
+    Returns:
+        PySimpleGUI.Window: The main window object.
+    """
     layout = [
         [sg.Push(), sg.Text('Analizador de Voltaje ISC8 Inc.', font=FONT_TITLE), sg.Push()],
         [sg.HorizontalSeparator()],
@@ -97,6 +137,16 @@ def main_window():
     return sg.Window('Analizador de Voltaje', layout, element_justification='center')
 
 def results_window(stats, df, histogram_data):
+    """Creates the results window to display the analysis.
+
+    Args:
+        stats (dict): A dictionary of calculated statistics.
+        df (pandas.DataFrame): DataFrame containing the voltage data and error calculations.
+        histogram_data (bytes): The histogram image in PNG format.
+
+    Returns:
+        PySimpleGUI.Window: The results window object.
+    """
     data_table = df[['Hora', 'Voltaje', 'Error Absoluto', 'Error Relativo (%)']].values.tolist()
     headers_table = ['Hora', 'Voltaje (V)', 'Error Abs. (V)', 'Error Rel. (%)']
     
@@ -170,6 +220,11 @@ def results_window(stats, df, histogram_data):
     return sg.Window('Resultados', layout, finalize=True, resizable=True)
 
 def main():
+    """The main function of the application.
+
+    This function initializes the main window and runs the event loop to handle
+    user interactions.
+    """
     window = main_window()
     current_window = window
 
